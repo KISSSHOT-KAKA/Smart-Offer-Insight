@@ -1,8 +1,8 @@
 # Paddle OCR Offer Analysis System
 
-一个基于 `Streamlit + PaddleOCR + LLM + PostgreSQL` 的 Offer 智能解析项目。
+一个基于 `Streamlit + PaddleOCR + LLM + PostgreSQL + Langchain` 的 Offer 智能解析项目。专为高校升学指导与企业招聘打造的“本地化、全栈式”智能数据解析与洞察系统。基于机器视觉 (PaddleOCR) 与大语言模型 (LLM)，将杂乱的 Offer 截图/PDF 转化为支撑决策的结构化可视化信息。
 
-系统支持上传图片或 PDF 格式的 Offer 文件，自动完成 OCR 识别、结构化字段提取、结果展示、图表分析、Excel 导出以及自然语言查询数据库，适合作为课程项目展示、数据分析原型系统和求职相关信息管理工具。
+系统支持上传图片或 PDF 格式的 Offer 文件，自动完成 OCR 识别、结构化字段提取、结果展示、图表分析、Excel 导出以及自然语言查询数据库，适合作为个人项目展示、数据分析原型系统和求职相关信息管理工具。
 
 ## 项目亮点
 
@@ -66,6 +66,13 @@
 - 系统自动将问题转换为 SQL 并查询 PostgreSQL
 - 可用于统计数量、筛选院校、地区、薪资等信息
 
+### Example：
+1. 谁的薪资最高？是多少？谁又选择了升学？
+2. 谁去了英国留学？院校是什么？
+3. 有几个人选择了就业？又有几个人选择了上学？
+4. 学生的主要去向在哪些国家？
+5. 去英国G5院校的有几人？名字是？
+
 ## 技术栈
 
 - Python 3.10
@@ -82,16 +89,17 @@
 ## 运行环境
 
 ### 硬件配置建议
-- CPU：Intel i5 / AMD Ryzen 5 及以上
+- CPU：4 核及以上主流处理器（用于本地 OCR 推理）
 - 内存：至少 8 GB，推荐 16 GB
 - 硬盘：至少 5 GB 可用空间
-- GPU：非必须，无 GPU 也可以运行
+- GPU：非必须，无 GPU 也可以运行，若有 NVIDIA 显卡可开启 GPU 加速进一步提升 OCR 速度
 
 ### 软件环境
-- Python 3.10
-- PostgreSQL 14 及以上
+- `>= 3.8` 且 `<= 3.10`（推荐使用 Anaconda 管理虚拟环境）
+- `PostgreSQL 12+` (需在本地运行，端口默认 `5432`)
 - pip
 - 建议使用虚拟环境 `venv` 或 `conda`
+- 核心依赖：`PaddlePaddle == 2.6.2`，`PaddleOCR == 2.8.1`
 
 ### 系统依赖
 如在 Linux 或服务器环境部署，可参考 `packages.txt` 安装系统依赖：
