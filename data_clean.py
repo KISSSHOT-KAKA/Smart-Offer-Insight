@@ -1,7 +1,7 @@
 from paddleocr import PaddleOCR
 
 ocr = PaddleOCR(use_textline_orientation=True, lang="ch")
-img_path = "C:/Users/86734/Pictures/Screenshots/屏幕截图 2024-11-30 212349.png"
+img_path = ""
 result = ocr.ocr(img_path)
 
 print("\n--- 👇 下面是为您提取的纯文本 👇 ---\n")

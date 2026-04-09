@@ -1,10 +1,19 @@
-import os
 import json
+import os
+from pathlib import Path
+
 from openai import OpenAI
 
-# 1. 建立通信
+
+def get_api_key():
+    api_key = os.getenv("ZHIPU_API_KEY")
+    if not api_key:
+        raise ValueError("Please set the ZHIPU_API_KEY environment variable before running test_llm.py.")
+    return api_key
+
+
 client = OpenAI(
-    api_key=st.secrets["ZHIPU_API_KEY"], # <-- 换成这个“代号”
+    api_key=get_api_key(),
     base_url="https://open.bigmodel.cn/api/paas/v4/"
 )
 
@@ -19,31 +28,30 @@ system_prompt = """
 4. "deadline" (提交/确认截止日期，如果没有则填 null)
 
 【处理规则】
-1. 如果文本中没有明确包含某个字段，请对应的值填 null，绝不允许猜测。
+1. 如果文本中没有明确包含某一字段，请对应填 null，不要猜测。
 2. 克服 OCR 带来的错别字干扰，结合上下文推断最合理的名词。
 
 【输出格式】
-严格且仅输出一个合法的 JSON 对象。不要包含任何 Markdown 格式（比如 ```json ），不要输出任何解释性废话。
+严格且仅输出一个合法的 JSON 对象。不要包含 Markdown 标记，不要输出解释性废话。
 """
 
-input_folder = "ocr_json_results"
+input_folder = Path("ocr_json_results")
 
-print("🚀 启动全自动 AI 总结流水线...\n")
+print("Starting LLM extraction test...\n")
 
-# 2. 遍历 OCR 提取出来的所有 JSON 文件
+if not input_folder.exists():
+    raise FileNotFoundError("ocr_json_results directory not found.")
+
 for file_name in os.listdir(input_folder):
-    if not file_name.endswith('.json'):
+    if not file_name.endswith(".json"):
         continue
 
-    file_path = os.path.join(input_folder, file_name)
-
-    # 读出里面的脏乱文本
-    with open(file_path, 'r', encoding='utf-8') as f:
+    file_path = input_folder / file_name
+    with open(file_path, "r", encoding="utf-8") as f:
         ocr_raw_data = f.read()
 
-    print(f"📡 正在呼叫大脑处理: {file_name}")
+    print(f"Processing: {file_name}")
 
-    # 3. 呼叫大模型
     response = client.chat.completions.create(
         model="glm-4-flash",
         temperature=0.1,
@@ -55,21 +63,17 @@ for file_name in os.listdir(input_folder):
 
     llm_result_str = response.choices[0].message.content.strip()
 
-    # 4. 把大模型返回的字符串，解析成真正的 Python 字典，打印出来
     try:
-        # 有时候大模型还是会手贱加个 ```json，我们用代码强行剥掉
         if llm_result_str.startswith("```json"):
             llm_result_str = llm_result_str[7:-3]
 
         final_dict = json.loads(llm_result_str)
-
-        print("✅ 提取成功：")
-        print(f"   👤 姓名: {final_dict.get('candidate_name')}")
-        print(f"   🏢 机构: {final_dict.get('target_institution')}")
-        print(f"   💼 岗位/专业: {final_dict.get('major_or_position')}")
-        print(f"   ⏰ 截止时间: {final_dict.get('deadline')}")
+        print("Extraction succeeded:")
+        print(f"  candidate_name: {final_dict.get('candidate_name')}")
+        print(f"  target_institution: {final_dict.get('target_institution')}")
+        print(f"  major_or_position: {final_dict.get('major_or_position')}")
+        print(f"  deadline: {final_dict.get('deadline')}")
         print("-" * 50)
-
     except Exception as e:
-        print(f"❌ 哎呀，大模型胡言乱语了，解析失败: {e}")
+        print(f"Extraction failed: {e}")
         print("-" * 50)

@@ -3,7 +3,7 @@ import json
 import fitz  # 处理 PDF 的翻译官
 from paddleocr import PaddleOCR
 
-# 1. 唤醒咱们的AI员工
+# 1. 唤醒AI
 ocr = PaddleOCR(use_textline_orientation=True, lang="ch")
 
 # 2. 设定好输入和输出的文件夹

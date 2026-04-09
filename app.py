@@ -10,7 +10,7 @@ import json
 st.set_page_config(page_title="Offer 智能解析系统", page_icon="🎓", layout="wide")
 
 
-# --- 1. 加载大模型 (纯云端架构，彻底抛弃本地 OCR) ---
+# --- 1. 加载大模型 (纯云端架构，非本地 OCR) ---
 @st.cache_resource
 def load_ai_models():
     # 只要一个智谱大模型的客户端就够了
@@ -25,7 +25,7 @@ try:
     client = load_ai_models()
 except Exception as e:
     st.error("🚨 模型加载失败了！底层的真实报错信息如下：")
-    st.code(str(e))  # 把真正的内鬼暴露出来！
+    st.code(str(e))  # 报错信息显示
     st.write("如果上面写着 KeyError: 'ZHIPU_API_KEY'，说明 Streamlit 真的没读到密码；如果是别的，说明问题出在别的库上。")
     st.stop()
 

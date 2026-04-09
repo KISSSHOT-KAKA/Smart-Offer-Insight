@@ -7,6 +7,7 @@ from paddleocr import PaddleOCR
 from openai import OpenAI
 import tempfile
 from io import BytesIO
+from urllib.parse import quote_plus
 from sqlalchemy import create_engine
 import plotly.express as px  # 画图
 
@@ -22,11 +23,44 @@ st.markdown("当前运行在 Localhost。已解除所有云端限制，搭载最
 
 
 # ================= 2. 加载本地满血引擎 =================
+def get_config_value(name, default=None):
+    env_value = os.getenv(name)
+    if env_value not in (None, ""):
+        return env_value
+
+    try:
+        if name in st.secrets:
+            secret_value = st.secrets[name]
+            if secret_value not in (None, ""):
+                return secret_value
+    except Exception:
+        pass
+
+    return default
+
+
+def get_database_url():
+    database_url = get_config_value("DATABASE_URL")
+    if database_url:
+        return database_url
+
+    db_host = get_config_value("DB_HOST", "localhost")
+    db_port = get_config_value("DB_PORT", "5432")
+    db_name = get_config_value("DB_NAME", "offer_system")
+    db_user = get_config_value("DB_USER", "postgres")
+    db_password = get_config_value("DB_PASSWORD", "")
+
+    auth = db_user
+    if db_password:
+        auth = f"{db_user}:{quote_plus(str(db_password))}"
+
+    return f"postgresql+psycopg2://{auth}@{db_host}:{db_port}/{db_name}"
+
 @st.cache_resource
 def load_ai_models():
     ocr_engine = PaddleOCR(use_angle_cls=True, lang="ch")
     llm_client = OpenAI(
-        api_key=st.secrets["ZHIPU_API_KEY"],
+        api_key=get_config_value("ZHIPU_API_KEY"),
         base_url="https://open.bigmodel.cn/api/paas/v4/"
     )
     return ocr_engine, llm_client
@@ -158,7 +192,7 @@ if uploaded_files:
                 }, inplace=True)
 
                 try:
-                    engine = create_engine(f'postgresql://postgres:123456@localhost:5432/offer_system')
+                    engine = create_engine(get_database_url())
                     # 因为用了 replace，数据库会自动把旧表拆掉，根据新表头建新表！
                     df.to_sql('offers', engine, if_exists='replace', index=False)
                     st.success("💾 包含高校地区、QS梯队、藤校G5标签的数据已全新覆盖写入数据库！")
@@ -262,10 +296,10 @@ if st.button("🧠 问问数据管家"):
                 from langchain_community.agent_toolkits import create_sql_agent
                 from langchain_openai import ChatOpenAI
 
-                db = SQLDatabase.from_uri("postgresql://postgres:123456@localhost:5432/offer_system",
+                db = SQLDatabase.from_uri(get_database_url(),
                                           include_tables=["offers"])
                 llm = ChatOpenAI(temperature=0,
-                                 api_key=st.secrets["ZHIPU_API_KEY"],
+                                 api_key=get_config_value("ZHIPU_API_KEY"),
                                  base_url="https://open.bigmodel.cn/api/paas/v4/",
                                  model="glm-4-plus")
 
@@ -298,3 +332,4 @@ if st.button("🧠 问问数据管家"):
                 st.error(f"❌ 呀，AI 查库失败了: {e}")
     else:
         st.warning("👆 请先输入你的问题哦！")
+

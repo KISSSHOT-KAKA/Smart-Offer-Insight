@@ -13,9 +13,11 @@ ocr_json_results/
 # Local secrets and machine-specific notes
 .streamlit/secrets.toml
 local.txt
+local_app.py
 
 # Sample inputs / outputs / generated artifacts
 offers/
 *.xlsx
 temp_*.png
 temp_page_*.png
+notes.pdf
