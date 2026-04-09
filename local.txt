@@ -4,7 +4,7 @@ conda activate ocr_env
 #进入项目目录
 cd "Paddle OCR"
 
-#在运行本地
+#在本地运行
 streamlit run local_app.py -- 初版v1
 streamlit run local_app_web.py -- 新版v2
 

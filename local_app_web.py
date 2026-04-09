@@ -8,7 +8,7 @@ from openai import OpenAI
 import tempfile
 from io import BytesIO
 from sqlalchemy import create_engine
-import plotly.express as px  # 【新增】画图神器
+import plotly.express as px  # 画图
 
 # ================= 1. 网页全局配置 =================
 st.set_page_config(page_title="Offer 智能解析 (本地)", page_icon="🚀", layout="wide")
@@ -31,14 +31,13 @@ def load_ai_models():
     )
     return ocr_engine, llm_client
 
-
 try:
     ocr, client = load_ai_models()
 except Exception as e:
     st.error(f"🚨 引擎启动失败！请检查是否按要求创建了 .streamlit/secrets.toml 文件。详细报错: {e}")
     st.stop()
 
-# 提示词紧箍咒
+# 提示词约束
 system_prompt = """
 【角色】
 你是一个极其严谨的 AI 数据提取专家。你的任务是从一段由 OCR 引擎识别出来的杂乱文本中，提取出关键信息并进行数据标准化。
@@ -216,7 +215,6 @@ if st.session_state.parsed_df is not None:
                 fig_pie = px.pie(qs_counts, names='QS排名梯队', values='数量', title="院校 QS 排名梯队占比", hole=0.4)
                 st.plotly_chart(fig_pie, use_container_width=True)
 
-        # ... 后面的 AI 总结代码保持不变 ...
         # 🤖 AI 智能总结一键生成 (已适配新版升学逻辑)
         st.markdown("---")
         if st.button("✨ 一键生成 AI 深度洞察报告 (Summary)"):
@@ -249,7 +247,7 @@ if st.session_state.parsed_df is not None:
                 except Exception as e:
                     st.error(f"生成失败，请检查数据格式。报错详情：{e}")
 
-# ================= 5. AI 老板驾驶舱 (LangChain Text-to-SQL) =================
+# ================= 5. AI 数据查询 (LangChain Text-to-SQL) =================
 st.markdown("---")
 st.subheader("💬 AI 数据查询（Text2SQL）")
 st.info("💡 你可以直接用大白话提问，AI 会自动编写 SQL 帮你查询数据库！")

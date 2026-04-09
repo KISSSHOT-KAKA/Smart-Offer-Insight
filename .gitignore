@@ -6,3 +6,16 @@ __pycache__/
 .venv/
 venv/
 ocr_json_results/
+*.log
+*.tmp
+.pytest_cache/
+
+# Local secrets and machine-specific notes
+.streamlit/secrets.toml
+local.txt
+
+# Sample inputs / outputs / generated artifacts
+offers/
+*.xlsx
+temp_*.png
+temp_page_*.png
